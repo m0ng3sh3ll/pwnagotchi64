@@ -420,6 +420,7 @@ cp -r builder/assets/bettercap /mnt/tmp/bettercap_assets
 cp -r builder/assets/system/ /mnt/tmp/system/
 cp -r builder/assets/custom_plugins /mnt/tmp/custom_plugins
 cp -r builder/assets/faces_hut3r /mnt/tmp/faces_hut3r
+cp builder/assets/firmware/rt2870.bin /mnt/tmp/rt2870.bin
 
 cp builder/assets/boot/config.txt /mnt/boot/firmware/config.txt
 
@@ -499,6 +500,7 @@ mkdir -p /home/$NEW_USER/custom_plugins /root/faces
 cp /tmp/custom_plugins/*.py /home/$NEW_USER/custom_plugins/
 chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/custom_plugins
 cp /tmp/faces_hut3r/*.png /root/faces/
+install -m 644 /tmp/rt2870.bin /usr/lib/firmware/rt2870.bin
 chmod 644 /root/faces/*.png
 cat > /etc/pwnagotchi/config.toml <<'PWN_CONFIG'
 # Hut3rSh3ll preset: Raspberry Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2.

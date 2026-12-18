@@ -63,7 +63,7 @@ class UpsLite(plugins.Plugin):
             self._gpio = None
 
         if self._address is None:
-            logging.warning("[ups_lite] fuel gauge not found at 0x36/0x62; battery %% will show -- (check battery connector and I2C pins)")
+            logging.warning("[ups_lite] fuel gauge not found at 0x36/0x62; battery % will show -- (check battery connector and I2C pins)")
         else:
             logging.info("[ups_lite] using I2C address 0x%02x", self._address)
 
