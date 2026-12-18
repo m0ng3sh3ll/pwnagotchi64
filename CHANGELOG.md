@@ -1,5 +1,34 @@
 # Changelog
 
+## Hut3rSh3ll fork (2026-12-18)
+
+Custom fork maintained at `m0ng3sh3ll/pwnagotchi64`, based on ex18a/pwnagotchi64 0.0.1.2.
+
+### AI
+- `pwnagotchi/ai/featurizer.py`: observation shape is 1D (`(428,)`) matching `featurize()`,
+  fixing `DummyVecEnv` failures with current stable-baselines3.
+- `pwnagotchi/ai/gym.py`: `step()` no longer returns `terminated=True` during inference.
+
+### Display & UI
+- `epdconfig.py`: Raspberry Pi detection now checks `/dev/gpiomem` and `rpi-gpiomem` (kernel 6.12).
+- New Hut3rSh3ll layout for Waveshare 2.13 V3 (`waveshare3.py`).
+- New custom plugin `hut3r_ui.py`: rotating status page (IP, `WIFI` interface/driver,
+  battery, temp, CPU/RAM, AI/AGE, network/PWND), `PWND!` splash on handshake.
+- 26 custom PNG face sprites installed in `/root/faces` (`ui.faces.png = true`).
+- Device renamed to `Hut3rSh3ll`, language `pt-BR`, `ui.fps = 0.25`, `ui.cursor = false`.
+
+### Hardware & build
+- Custom UPS Lite plugin with 0x36/0x62 detection, smoothing, debounce, safe shutdown;
+  displays `--%` and logs a warning when the fuel gauge does not respond.
+- Bundled `/usr/lib/firmware/rt2870.bin` for Ralink USB adapters.
+- Builder updates kernel to `6.12.119+rpt`, upgrades `brcmfmac-nexmon-dkms` to 6.12.5,
+  works around qemu-user segfaults in Python maintainer scripts, removes orphaned
+  `__pycache__` namespace directories (e.g. `simplejson`), handles loop partitions
+  without udev.
+- Auto-update points to `m0ng3sh3ll/pwnagotchi64` in notify-only mode (`install = false`).
+
+---
+
 Release notes for every pwnagotchi64 release, newest first. Older releases were removed from
 GitHub Releases (only the latest keeps its image download); the git tags are kept, so the code
 of every version is still available (`git checkout <tag>`).

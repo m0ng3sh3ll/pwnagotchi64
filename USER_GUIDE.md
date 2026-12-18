@@ -1,5 +1,19 @@
 # Pwnagotchi 64-Bit AI Edition — User Guide
 
+> **Nota do fork Hut3rSh3ll (`m0ng3sh3ll/pwnagotchi64`)**
+>
+> Este fork parte do `ex18a/pwnagotchi64` 0.0.1.2 e adiciona: nome Hud3rSh3ll -> `Hut3rSh3ll`,
+> idioma `pt-BR`, sprites PNG proprios em `/root/faces`, layout novo da Waveshare 2.13 V3,
+> segunda pagina de status rotativa (`WIFI`, bateria, IP, temperatura, CPU/RAM, IA/rede),
+> splash `PWND!` ao capturar handshake, plugin UPS Lite robusto (`--%` quando o gauge nao
+> responde), firmware Ralink `rt2870.bin`, correcoes de IA/Gymnasium, `epdconfig` do kernel
+> 6.12, kernel `6.12.119+rpt` e `brcmfmac-nexmon` 6.12.5. O auto-update aponta para
+> `m0ng3sh3ll/pwnagotchi64` em modo aviso (`install = false`). O restante deste guia vem do
+> `ex18a/pwnagotchi64` e continua valido.
+>
+> Detalhes: `README.md`, `CUSTOM_BUILD_PTBR.md`, `BUILD_WINDOWS.md`.
+
+
 An in-depth guide to how this fork works, what's different from the original
 [evilsocket/pwnagotchi](https://github.com/evilsocket/pwnagotchi), and how to actually use it.
 For a quick overview and build instructions, see [`README.md`](README.md).

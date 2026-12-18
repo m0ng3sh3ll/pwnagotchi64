@@ -1,94 +1,110 @@
-# Pwnagotchi 64-Bit AI Edition
+# Hut3rSh3ll — Pwnagotchi 64-bit AI Edition
 
-> For an in-depth guide — how it works, everything this fork changes versus upstream, and how to use
-> it — see [`USER_GUIDE.md`](USER_GUIDE.md).
+Fork pessoal de [`ex18a/pwnagotchi64`](https://github.com/ex18a/pwnagotchi64) v0.0.1.2, mantido em
+[`m0ng3sh3ll/pwnagotchi64`](https://github.com/m0ng3sh3ll/pwnagotchi64).
 
-## What is Pwnagotchi?
-
-Pwnagotchi is a WiFi-auditing tool that carries a face and a personality, running on a small piece
-of hardware (usually a Raspberry Pi) you take with you. The actual attack work — deauthing,
-associating, capturing handshakes — is all done by [**bettercap**](https://www.bettercap.org/); a
-lot of people assume the "AI" is what's hacking the WiFi, but it isn't. What the AI does is learn
-how to *run* bettercap well: how long to linger on a channel before hopping, how aggressively to
-hop between channels, how long to wait for a handshake before giving up on a target, how weak a
-signal is even worth bothering with, and a dozen other timing/behavior knobs. Every epoch, it sees
-what those settings produced — handshakes captured, time spent blind, targets missed — and that
-becomes a reward signal nudging its *next* set of settings. Over time it learns which behavior
-actually works in whatever environment it's really operating in, instead of running forever on one
-fixed configuration that might be great sitting still on a desk and useless out on a walk.
-
-Credit for the original concept and the reinforcement-learning core goes to
-[**evilsocket**](https://github.com/evilsocket), who created Pwnagotchi — see Acknowledgments below.
-
-## About This Fork
-
-This build keeps that same reinforcement-learning core but rebuilds the platform underneath it:
-
-* **64-bit, PyTorch/stable-baselines3** instead of the original's older 32-bit, TensorFlow-based
-  A2C implementation — faster epoch processing and better training stability.
-* **Kali Linux base** instead of the legacy 32-bit image, for native Nexmon firmware support —
-  reliable monitor mode and packet injection without extra driver work.
-
-> **Hardware Support:** specifically optimized for the **Raspberry Pi Zero 2 W** with **waveshare
-> eink 2.13 v4**
->
-> *Note: this image may run on other ARM64 devices with different setups.
+Objetivo: imagem 64-bit para **Raspberry Pi Zero 2 W** com **IA A2C funcionando de verdade**
+(PyTorch + Stable-Baselines3), tela **Waveshare 2.13 V3** e **UPS Lite V1.2**.
 
 ---
 
-## Configuration / Usage
-ssh login is **user:** `pwn` , **password:** `raspberry`
+## Hardware alvo
 
-default ip for gadgetmode is `10.42.0.2`
+| Item | Modelo |
+|---|---|
+| Placa | Raspberry Pi Zero 2 W (ARM64) |
+| Tela | Waveshare 2.13 V3 (driver `waveshare_3`) |
+| Bateria | UPS Lite V1.2 (MAX17040G em I2C `0x36`, carga em GPIO4) |
+| Base | Kali GNU/Linux Rolling ARM64 enxuto |
+| Kernel | `6.12.119+rpt-rpi-v8` + `kernel8-sdiofix.img` |
 
-User configuration file is at `/etc/pwnagotchi/config.toml`.
-
-Created/edited by running `sudo pwnagotchi --setup`.
-
-Do not edit `/etc/pwnagotchi/default.toml` — it is overwritten on every restart.
-
----
-
-## Building from Source
-This project uses Docker to create a clean, reproducible build environment. This ensures your system stays clean and the build succeeds regardless of your local Linux distribution.
-
-**Requirements:**
-* Docker installed and configured.
-
-**Instructions:**
-1. Clone the repository.
-2. Run:
-```bash
-make
-```
-
-The build process will automatically:
-* Package the source code.
-* Launch an isolated Debian container.
-* Download the official Kali base image and apply all security patches, Bluetooth drivers, and custom UI plugins.
-* Output the final, ready-to-flash image to the `pwnagotchi64/dist/` folder called pwnagotchi64-0.0.0.0.img
+Suporta tambem Waveshare 2.13 V4 e outros adaptadores USB compativeis com o kernel/Drivers
+incluidos (`brcmfmac` interno, `rtw88_8822bu/cu`, `88XXau` e `firmware-realtek`).
 
 ---
 
-## Flashing SD Card
-The easiest way is to use Raspberry PI Imager.
-dont use any pre-setup features like wifi, you will break it.
+## O que este fork muda em relacao ao ex18a
+
+- **IA corrigida para o stack atual** (`stable-baselines3 2.9.2`, `gymnasium 1.4.0`,
+  `torch 2.14.1+debian`):
+  - `pwnagotchi/ai/featurizer.py`: observacao 1D `(428,)` igual ao observation space.
+  - `pwnagotchi/ai/gym.py`: `step()` nao termina episodio falso durante inferencia.
+- **Display Waveshare**:
+  - `epdconfig.py`: detecta `/dev/gpiomem` e driver `rpi-gpiomem` do kernel 6.12 (antes caia no
+    fallback Jetson e quebrava a inicializacao).
+  - `waveshare3.py`: layout Hut3rSh3ll com face/icone a esquerda, nome/status a direita e rodape
+    limpo.
+- **UI Hut3rSh3ll** (`/home/pwn/custom_plugins/hut3r_ui.py`):
+  - Nome do dispositivo: `Hut3rSh3ll`; idioma `pt-BR`.
+  - 26 sprites PNG de caveira/hacker em `/root/faces` (dormindo, olhando, feliz, bravo, upload etc.).
+  - Segunda pagina rotativa (`WIFI`, bateria, IP, temperatura, CPU/RAM, IA, rede).
+  - Splash `PWND!` por 5 s quando captura handshake.
+  - `ui.fps = 0.25`, `ui.cursor = false`, refresh completo a cada 300 frames.
+- **UPS Lite** (`/home/pwn/custom_plugins/ups_lite.py`):
+  - Detecta `0x36` (V1.2/MAX17040G) e `0x62` (V1.3), valida leituras, media movel de 20 s,
+    debounce de 3 leituras e shutdown seguro em 8%.
+  - Sem gauge respondendo mostra `--%` em vez de `0%` falso e registra aviso no log.
+- **Firmware USB**: inclui `/usr/lib/firmware/rt2870.bin` para adaptadores Ralink RT28xx/RT5572.
+- **Build**: correcoes de `qemu-user` no purge/instalacao, kernel `6.12.119`, `brcmfmac-nexmon`
+  6.12.5, limpeza de diretorios `__pycache__` orfaos que quebravam `requests`/`simplejson`.
+- **Auto-update** aponta para `m0ng3sh3ll/pwnagotchi64` em modo somente aviso (`install = false`).
+
+Detalhes tecnicos completos: [`CUSTOM_BUILD_PTBR.md`](CUSTOM_BUILD_PTBR.md).
 
 ---
 
-## Acknowledgments & Credits
+## Acesso
 
-This 64-bit build would not be possible without the foundational work and continuous community efforts of the following developers. My fork builds directly upon their heavy lifting:
+- USB gadget: SSH `pwn@10.42.0.2`, senha `raspberry`; no PC use IP `10.42.0.1/24`.
+- Web UI: `http://10.42.0.2:8080/`
+- Configuracao do usuario: `/etc/pwnagotchi/config.toml`
+- Nao edite `/etc/pwnagotchi/default.toml` (sobrescrito a cada inicio).
+- Troque a senha padrao e, se usar a web em rede nao confiavel, ative `ui.web.auth = true`.
 
-* **[evilsocket](https://github.com/evilsocket)** - The original creator and architect of the Pwnagotchi project.
-* **[aluminum-ice](https://github.com/aluminum-ice)** - For crucial contributions to the core codebase.
-* **[jayofelony](https://github.com/jayofelony)** - For crucial contributions to the core codebase.
+## Handshakes e quebra
 
-*If I have inadvertently used your code, script, or concept without proper attribution, thank you for your indirect help! Please open an issue so I can ensure you are properly credited here.*
+- Capturas PCAPNG: `/home/pwn/handshakes/`
+- Hashes `.22000` convertidos pelo plugin `hashvault`: `/home/pwn/hashes/`
+- Puxar para o PC:
+  ```powershell
+  scp -r pwn@10.42.0.2:/home/pwn/hashes C:\pwn\hashes
+  ```
+- Quebrar no PC com GPU:
+  ```powershell
+  hashcat -m 22000 C:\pwn\hashes\*.22000 wordlist.txt
+  ```
 
-This project is open-source and inherits the original **GPL-3.0 License**.
+## Internet / transporte
 
-<!-- test commit: confirming end-to-end auto-update pipeline, 2026-07-16 -->
-<!-- test commit 2: verifying blocklist actually blocks, 2026-07-16 -->
-<!-- test commit 3: verifying on-screen blocked-update display, 2026-07-16 -->
-<!-- test commit 4: verifying on-screen blocked-update display, take 2 -->
+- **USB ICS** no PC para atualizacoes/upload quando perto do PC.
+- **Bluetooth PAN** (`sudo bt-wizard`) como fallback movel via celular.
+- O WiFi interno nao pode fazer internet e monitor mode ao mesmo tempo.
+- Zero 2 W tem uma unica porta OTG de dados; para usar adaptador USB externo junto com o PC,
+  use hub OTG com alimentacao adequada.
+
+## Build e gravacao
+
+- Linux/WSL: `make image` (ou siga `BUILD_WINDOWS.md` no Docker Desktop).
+- A primeira build baixa Kali ARM64 2026.1 (~3,3 GB), provisiona o chroot e cross-compila o kernel:
+  cerca de 1 hora. Rebuilds reutilizam `dist/base_pwnagotchi.img` (minutos).
+- Imagem gerada: `dist/pwnagotchi64-0.0.1.2.img`.
+- Gravar com Raspberry Pi Imager (`Use custom image`), **sem** pre-configuracao WiFi/SSH do Imager.
+- Documentacao completa: [`USER_GUIDE.md`](USER_GUIDE.md).
+
+## Limitacoes conhecidas
+
+- UPS Lite V1.2: se o MAX17040G nao responder em `0x36`, a bateria mostra `--%`; verifique conector
+  da bateria, carga e contato dos pinos I2C 2/3.
+- Adaptador AC1300 com modo CD-ROM precisa de `usb-modeswitch`/`eject` e do driver do chip
+  (o kernel ja inclui `rtw88_8822bu`; RTL8812BU exige `rtl88x2bu`).
+- `automatic-updates` esta em modo aviso; para instalar sozinho publique release maior que
+  `0.0.1.2` e mude `install = true`.
+
+## Creditos
+
+Base original por [evilsocket](https://github.com/evilsocket). Fork 64-bit/AI por
+[ex18a](https://github.com/ex18a). Contribuicoes de
+[aluminum-ice](https://github.com/aluminum-ice) e [jayofelony](https://github.com/jayofelony).
+Personalizacoes Hut3rSh3ll por [m0ng3sh3ll](https://github.com/m0ng3sh3ll).
+
+Licenca GPL-3.0, herdada do projeto original.
