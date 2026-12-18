@@ -430,6 +430,25 @@ echo "  -> [Chroot] Unpacking application core..."
 mkdir -p /tmp/pwn_source
 tar -xzf /tmp/pwnagotchi64-${VERSION}.tar.gz -C /tmp/pwn_source --strip-components=1
 
+echo "  -> [Chroot] Cleaning orphaned __pycache__-only directories..."
+python3 - <<'PY'
+import glob, os, shutil
+for d in glob.glob('/usr/lib/python3/dist-packages/*') + glob.glob('/usr/local/lib/python3*/dist-packages/*'):
+    if not os.path.isdir(d):
+        continue
+    has_pycache = False
+    has_code = False
+    for root, dirs, files in os.walk(d):
+        if '__pycache__' in dirs:
+            has_pycache = True
+        for f in files:
+            if f.endswith(('.py', '.so')):
+                has_code = True
+    if has_pycache and not has_code:
+        shutil.rmtree(d, ignore_errors=True)
+        print('removed orphan python dir', d)
+PY
+
 echo "  -> [Chroot] Bypassing RECORD conflicts..."
 python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed mpmath sympy
 
@@ -492,7 +511,7 @@ enabled = true
 enabled = true
 repo = "ex18a/pwnagotchi64"
 interval = 1
-install = true
+install = false
 
 [main.plugins.pisugar3i2c]
 enabled = false
