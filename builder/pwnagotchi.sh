@@ -188,6 +188,9 @@ if [ -d /usr/share/python3/runtime.d ]; then
     done
 fi
 
+echo "  -> [Chroot] Updating brcmfmac-nexmon-dkms for kernel 6.12.119 compatibility..."
+apt-get install -y --only-upgrade brcmfmac-nexmon-dkms || apt-get install -y brcmfmac-nexmon-dkms
+
 echo "  -> [Chroot] Updating Raspberry Pi kernel packages (image base is older than kali-rolling)..."
 apt-get install -y --only-upgrade linux-image-rpi-v8 linux-headers-rpi-v8 || apt-get install -y linux-image-rpi-v8 linux-headers-rpi-v8
 
