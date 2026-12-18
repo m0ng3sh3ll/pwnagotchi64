@@ -1,0 +1,8 @@
+[Unit]
+Description=pwnagotchi system-level watchdog (recovers from failures the Python process can't see or fix itself)
+After=network.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=60
+ExecStart=/usr/bin/pwnagotchi-syswatchdog
