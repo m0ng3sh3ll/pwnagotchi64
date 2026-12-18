@@ -82,17 +82,13 @@ Imagem gerada: `dist/pwnagotchi64-0.0.1.2.img`.
 
 ## Atualizacoes
 
-O plugin `automatic-updates` vem habilitado e acompanha os releases de
-`ex18a/pwnagotchi64`. Sua `config.toml` e o plugin UPS Lite em
-`/home/pwn/custom_plugins` sobrevivem as atualizacoes do pacote.
-
-Para apontar o auto-update para um fork proprio depois de publicar releases,
-ajuste em `/etc/pwnagotchi/config.toml`:
-
-```toml
-[main.plugins.automatic-updates]
-repo = "m0ng3sh3ll/pwnagotchi64"
-```
+O plugin `automatic-updates` vem habilitado, mas em modo somente aviso
+(`install = false`), e acompanha os releases de `m0ng3sh3ll/pwnagotchi64`.
+Sua `config.toml` e os plugins customizados em `/home/pwn/custom_plugins`
+sobrevivem as atualizacoes do pacote. Para atualizar de verdade, publique um
+release com tag maior (por exemplo `v0.0.1.3`) no fork
+`m0ng3sh3ll/pwnagotchi64` e mude `install = true` em
+`/etc/pwnagotchi/config.toml`.
 
 ## IA
 

@@ -514,7 +514,7 @@ enabled = true
 
 [main.plugins.automatic-updates]
 enabled = true
-repo = "ex18a/pwnagotchi64"
+repo = "m0ng3sh3ll/pwnagotchi64"
 interval = 1
 install = false
 
