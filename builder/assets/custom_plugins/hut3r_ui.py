@@ -37,13 +37,13 @@ class Hut3rOverlay(Widget):
         drawer.rectangle([0, 0, w, h], fill=bg)
 
         if mode == 'info':
-            drawer.text((4, 2), 'Hut3rSh3ll // STATUS', font=fonts.Bold, fill=fg)
-            drawer.line([0, 15, w, 15], fill=fg, width=1)
-            y = 19
+            drawer.text((4, 1), 'Hut3rSh3ll // STATUS', font=fonts.Bold, fill=fg)
+            drawer.line([0, 13, w, 13], fill=fg, width=1)
+            y = 17
             for label, value in self._plugin.info_lines:
                 drawer.text((4, y), label, font=fonts.Bold, fill=fg)
-                drawer.text((54, y), str(value)[:31], font=fonts.Medium, fill=fg)
-                y += 13
+                drawer.text((48, y), str(value)[:33], font=fonts.Medium, fill=fg)
+                y += 12
             return
 
         if mode == 'pwnd':
@@ -216,10 +216,34 @@ class Hut3rUi(plugins.Plugin):
             pass
         lines.append(('IP', ip_text))
 
+        # Active WiFi interface and driver (internal brcmfmac or external USB)
+        src_iface = 'wlan0'
+        try:
+            with open('/run/pwnagotchi-mon0-src-iface') as f:
+                saved = f.read().strip()
+                if saved:
+                    src_iface = saved
+        except Exception:
+            pass
+        driver = '?'
+        for path in ('/sys/class/net/mon0/device/driver',
+                     '/sys/class/net/%s/device/driver' % src_iface,
+                     '/sys/class/net/wlan0/device/driver'):
+            try:
+                if os.path.exists(path):
+                    candidate = os.path.basename(os.path.realpath(path))
+                    if candidate and candidate not in ('?', '.'):
+                        driver = candidate
+                        break
+            except Exception:
+                continue
+        kind = 'INT' if (src_iface == 'wlan0' and driver == 'brcmfmac') else 'EXT'
+        lines.append(('WIFI', '%s %s (%s)' % (kind, src_iface, driver)))
+
         # Battery from the UPS Lite element (updated by ups_lite plugin)
         bat_val = _safe_val(ui, 'ups_val')
         bat_lbl = _safe_val(ui, 'ups_lbl')
-        lines.append(('BAT', ('%s %s' % (bat_val, bat_lbl)).strip() if bat_val else '-'))
+        lines.append(('BAT', ('%s %s' % (bat_val, bat_lbl)).strip() if bat_val else '--'))
 
         # Temperature
         temp_text = '-'

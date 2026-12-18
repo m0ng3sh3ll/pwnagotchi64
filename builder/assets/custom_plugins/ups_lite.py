@@ -49,22 +49,8 @@ class UpsLite(plugins.Plugin):
             return
 
         configured = int(self.options.get('address', 0) or 0)
-        if configured:
-            self._address = configured
-        else:
-            # Probe v1.3 at 0x62 first, but only accept it if the registers
-            # actually decode to a plausible battery voltage/capacity.
-            # Some boards ACK other addresses and return garbage.
-            self._address = 0x36
-            try:
-                v_raw = self._bus.read_word_data(0x62, 2)
-                c_raw = self._bus.read_word_data(0x62, 4)
-                voltage, capacity = self._decode(v_raw, c_raw)
-                if 1.0 <= voltage <= 6.0 and 0.0 <= capacity <= 110.0:
-                    self._address = 0x62
-                    self._bus.write_word_data(0x62, 0x0A, 0x30)
-            except Exception:
-                pass
+        self._candidates = [configured] if configured else [0x36, 0x62]
+        self._address = self._find_gauge(self._candidates)
 
         try:
             import RPi.GPIO as GPIO
@@ -76,7 +62,10 @@ class UpsLite(plugins.Plugin):
             logging.warning("[ups_lite] GPIO4 charge detection unavailable: %s", e)
             self._gpio = None
 
-        logging.info("[ups_lite] using I2C address 0x%02x", self._address)
+        if self._address is None:
+            logging.warning("[ups_lite] fuel gauge not found at 0x36/0x62; battery %% will show -- (check battery connector and I2C pins)")
+        else:
+            logging.info("[ups_lite] using I2C address 0x%02x", self._address)
 
         # Take one sample before the UI asks for it, so the first frame is real.
         self._sample()
@@ -108,6 +97,33 @@ class UpsLite(plugins.Plugin):
             ),
         )
 
+    def _find_gauge(self, candidates):
+        for addr in candidates:
+            try:
+                if addr == 0x62:
+                    # v1.3 CW2015-style boards need mode init before reads.
+                    try:
+                        v_raw = self._bus.read_word_data(addr, 2)
+                        c_raw = self._bus.read_word_data(addr, 4)
+                    except Exception:
+                        self._bus.write_word_data(0x62, 0x0A, 0x30)
+                        v_raw = self._bus.read_word_data(addr, 2)
+                        c_raw = self._bus.read_word_data(addr, 4)
+                else:
+                    v_raw = self._bus.read_word_data(addr, 2)
+                    c_raw = self._bus.read_word_data(addr, 4)
+                voltage, capacity = self._decode(v_raw, c_raw)
+                if 1.0 <= voltage <= 6.0 and 0.0 <= capacity <= 110.0:
+                    if addr == 0x62:
+                        try:
+                            self._bus.write_word_data(0x62, 0x0A, 0x30)
+                        except Exception:
+                            pass
+                    return addr
+            except Exception:
+                continue
+        return None
+
     @staticmethod
     def _decode(v_raw, c_raw):
         v_swapped = struct.unpack("<H", struct.pack(">H", v_raw))[0]
@@ -120,6 +136,12 @@ class UpsLite(plugins.Plugin):
         with self._lock:
             if self._bus is None:
                 return None
+            if self._address is None:
+                # Retry detection in case the UPS battery was just connected.
+                self._address = self._find_gauge(self._candidates)
+                if self._address is None:
+                    return None
+                logging.info("[ups_lite] fuel gauge detected at 0x%02x", self._address)
             v_raw = self._bus.read_word_data(self._address, 2)
             c_raw = self._bus.read_word_data(self._address, 4)
         return self._decode(v_raw, c_raw)
@@ -197,9 +219,8 @@ class UpsLite(plugins.Plugin):
             return
         if self._capacity is None:
             self._sample()
-        capacity = self._capacity if self._capacity is not None else 0
         label = "CHG" if self._charging else "BAT"
-        val_text = f"{capacity}%"
+        val_text = f"{self._capacity}%" if self._capacity is not None else "--%"
 
         ui.set('ups_lbl', label)
         ui.set('ups_val', val_text)
