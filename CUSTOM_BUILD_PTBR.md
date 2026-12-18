@@ -22,6 +22,11 @@ A2C funcionando de verdade.
 - `builder/assets/custom_plugins/ups_lite.py`: plugin UPS Lite v1.1/v1.2/v1.3
   (I2C 0x36/0x62, carga por GPIO4), com media movel de 20 s, deteccao de
   leituras invalidas, debounce de 3 leituras baixas e shutdown seguro.
+- `pwnagotchi/ai/featurizer.py`: `describe()` agora retorna shape 1D, igual ao
+  vetor devolvido por `featurize()` (antes era `(1, N)` e quebrava no
+  `DummyVecEnv` do Stable-Baselines3 atual).
+- `pwnagotchi/ai/gym.py`: `step()` nao marca mais `terminated=True` durante
+  inferencia (evitava auto-reset do VecEnv e espera de epoch extra).
 - `pwnagotchi/defaults.toml`: secao `[main.plugins.ups_lite]`.
 - `pwnagotchi/setup_wizard.py`: pergunta sobre UPS Lite e percentual de
   shutdown.
@@ -37,6 +42,9 @@ A2C funcionando de verdade.
   - `main.plugins.portrait-mode.enabled = false` (mantem o layout landscape
     anterior; o plugin padrao do ex18a trocaria para portrait)
 - `tests/test_ups_lite.py`: testes offline do plugin (I2C/GPIO simulados).
+- Smoke test da IA (fora da imagem) com `stable-baselines3==2.9.2`,
+  `gymnasium==1.4.0`, `torch==2.16.0`: `A2C.learn()`, `predict()` e
+  `VecEnv.step()` passam apos os ajustes de `featurizer.py` e `gym.py`.
 
 ## Build
 
