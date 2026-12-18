@@ -12,7 +12,7 @@ def describe(extended=False):
         # see https://github.com/evilsocket/pwnagotchi/issues/583
         histogram_size = wifi.NumChannelsExt
 
-    return histogram_size, (1,
+    return histogram_size, (
                             # aps per channel
                             histogram_size +
                             # clients per channel
@@ -34,7 +34,7 @@ def describe(extended=False):
                             # assocs
                             1 +
                             # handshakes
-                            1)
+                            1,)
 
 
 def featurize(state, step):

@@ -122,9 +122,12 @@ class Environment(gym.Env):
         self._agent.on_ai_step()
 
         # Gymnasium format: observation, reward, terminated, truncated, info
-        terminated = not self._agent.is_training()
+        # Never terminate the episode: the environment is driven by external
+        # epochs, and a done=True here makes DummyVecEnv auto-reset (and block
+        # on another epoch) during inference.
+        terminated = False
         truncated = False
-        return self.last['state_v'], self.last['reward'], terminated, truncated, {}
+        return self.last['state_v'], float(self.last['reward']), terminated, truncated, {}
 
     def reset(self, seed=None, options=None):
         # Gymnasium expects seed routing

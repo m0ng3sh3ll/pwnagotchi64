@@ -71,6 +71,13 @@ fi
 
 loop_dev=$(losetup -fP --show "$OUTPUT_IMG")
 sleep 2
+# Containers without udev do not create /dev/loopXpY partition nodes automatically.
+for part in /sys/class/block/$(basename "$loop_dev")p*; do
+    [ -e "$part" ] || continue
+    part_name=$(basename "$part")
+    part_dev=$(cat "$part/dev")
+    [ -e "/dev/$part_name" ] || mknod "/dev/$part_name" b "${part_dev%:*}" "${part_dev#*:}"
+done
 # -y auto-confirms any repair prompts -- confirmed live that a bare -f can
 # hit "need terminal for interactive repairs" and bail without actually
 # fixing anything (seen against the cached base snapshot specifically,
