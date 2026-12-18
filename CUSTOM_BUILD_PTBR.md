@@ -22,6 +22,11 @@ A2C funcionando de verdade.
 - `builder/assets/custom_plugins/ups_lite.py`: plugin UPS Lite v1.1/v1.2/v1.3
   (I2C 0x36/0x62, carga por GPIO4), com media movel de 20 s, deteccao de
   leituras invalidas, debounce de 3 leituras baixas e shutdown seguro.
+- `builder/pwnagotchi.sh`: neutraliza temporariamente scripts `prerm`/`postrm`
+  de pacotes Python durante o purge (contorno para segfault intermitente do
+  qemu-user) e restaura os scripts dos pacotes mantidos.
+- `builder/pwnagotchi.sh`: cria manualmente nos `/dev/loopXpY` a partir de
+  `/sys/class/block` quando o container nao tem udev.
 - `pwnagotchi/ai/featurizer.py`: `describe()` agora retorna shape 1D, igual ao
   vetor devolvido por `featurize()` (antes era `(1, N)` e quebrava no
   `DummyVecEnv` do Stable-Baselines3 atual).
