@@ -188,6 +188,9 @@ if [ -d /usr/share/python3/runtime.d ]; then
     done
 fi
 
+echo "  -> [Chroot] Updating Raspberry Pi kernel packages (image base is older than kali-rolling)..."
+apt-get install -y --only-upgrade linux-image-rpi-v8 linux-headers-rpi-v8 || apt-get install -y linux-image-rpi-v8 linux-headers-rpi-v8
+
 echo "  -> [Chroot] PHASE 4.4: Installing core packages from apt-requirements.txt..."
 grep -vE '^\s*#|^\s*$' /tmp/apt-requirements.txt | xargs apt-get install -y
 
@@ -237,14 +240,20 @@ else
     apt-get update -y
     apt-get install -y --no-install-recommends dpkg-dev quilt patch patchutils xz-utils
 
-    kpkg_name="$(dpkg-query -W -f='${Package}\n' 'linux-image-*-rpi-v8' | head -1)"
-    kpkg_version="$(dpkg-query -W -f='${Version}\n' "$kpkg_name")"
-    kernel_release="${kpkg_name#linux-image-}"
-
-    if [ ! -f "/boot/config-$kernel_release" ]; then
-        echo " [!] /boot/config-$kernel_release missing -- cannot reproduce the stock kernel config"
+    kpkg_name=""
+    kernel_release=""
+    for p in $(dpkg-query -W -f='${Package}\n' 'linux-image-*-rpi-v8' | sort -V); do
+        rel="${p#linux-image-}"
+        if [ -f "/boot/config-$rel" ]; then
+            kpkg_name="$p"
+            kernel_release="$rel"
+        fi
+    done
+    if [ -z "$kpkg_name" ]; then
+        echo " [!] no installed linux-image-*-rpi-v8 with a matching /boot/config-* -- cannot reproduce the stock kernel config"
         exit 1
     fi
+    kpkg_version="$(dpkg-query -W -f='${Version}\n' "$kpkg_name")"
 
     mkdir -p /root/kbuild
     cd /root/kbuild
