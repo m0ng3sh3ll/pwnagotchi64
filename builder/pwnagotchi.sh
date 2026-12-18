@@ -419,6 +419,7 @@ cp "$TARBALL" /mnt/tmp/
 cp -r builder/assets/bettercap /mnt/tmp/bettercap_assets
 cp -r builder/assets/system/ /mnt/tmp/system/
 cp -r builder/assets/custom_plugins /mnt/tmp/custom_plugins
+cp -r builder/assets/faces_hut3r /mnt/tmp/faces_hut3r
 
 cp builder/assets/boot/config.txt /mnt/boot/firmware/config.txt
 
@@ -493,16 +494,20 @@ fi
 echo "$NEW_USER:raspberry" | chpasswd
 echo "$NEW_USER ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/010_pwn-nopasswd
 
-echo "  -> [Chroot] Installing UPS Lite custom plugin and hardware config..."
-mkdir -p /home/$NEW_USER/custom_plugins
-cp /tmp/custom_plugins/ups_lite.py /home/$NEW_USER/custom_plugins/ups_lite.py
+echo "  -> [Chroot] Installing custom plugins, faces and hardware config..."
+mkdir -p /home/$NEW_USER/custom_plugins /root/faces
+cp /tmp/custom_plugins/*.py /home/$NEW_USER/custom_plugins/
 chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/custom_plugins
+cp /tmp/faces_hut3r/*.png /root/faces/
+chmod 644 /root/faces/*.png
 cat > /etc/pwnagotchi/config.toml <<'PWN_CONFIG'
-# Hardware preset: Raspberry Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2.
+# Hut3rSh3ll preset: Raspberry Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2.
 # Keep this file for your own overrides; /etc/pwnagotchi/default.toml is
 # regenerated on every start.
 
 main.custom_plugins = "/home/pwn/custom_plugins"
+main.name = "Hut3rSh3ll"
+main.lang = "pt-BR"
 
 [ai]
 enabled = true
@@ -523,11 +528,27 @@ smoothing_seconds = 20
 monitor_interval = 15
 low_readings = 3
 
+[main.plugins.hut3r_ui]
+enabled = true
+cycle_seconds = 20
+info_seconds = 8
+pwnd_seconds = 5
+
+[main.plugins.IPDisplay]
+enabled = false
+
+[main.plugins.memtemp]
+enabled = false
+
+[main.plugins.dev-ai-trained]
+enabled = false
+
 [main.plugins.portrait-mode]
 enabled = false
 
 [ui]
-fps = 0.5
+fps = 0.25
+cursor = false
 
 [ui.display]
 enabled = true
@@ -535,6 +556,10 @@ type = "waveshare_3"
 color = "black"
 rotation = 180
 full_refresh_every = 300
+
+[ui.faces]
+png = true
+image_dir = "/root/faces"
 PWN_CONFIG
 
 echo "# The standard live feed" >> /home/$NEW_USER/.bashrc

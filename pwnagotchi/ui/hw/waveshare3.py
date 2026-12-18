@@ -23,34 +23,26 @@ class WaveshareV3(DisplayImpl):
         fonts.setup(10, 8, 10, 35, 25, 9)
         self._layout['width'] = 250
         self._layout['height'] = 122
-        self._layout['face'] = (0, 40)
-        self._layout['name'] = (5, 20)
+        # Hut3rSh3ll layout: clean main page; secondary data lives on the
+        # rotating status page drawn by the hut3r_ui custom plugin.
+        self._layout['face'] = (6, 31)
+        self._layout['face_width'] = 96
+        self._layout['name'] = (4, 17)
         self._layout['channel'] = (0, 0)
         self._layout['aps'] = (38, 0)
         self._layout['uptime'] = (185, 0)
         self._layout['battery_right_edge'] = 175
-        self._layout['line1'] = [0, 14, 250, 14]
-        self._layout['line2'] = [0, 108, 250, 108]
-        self._layout['friend_face'] = (0, 80)
-        self._layout['friend_name'] = (40, 82)
-        self._layout['shakes'] = (0, 109)
-        self._layout['mode_right_edge'] = (249, 109)
+        self._layout['line1'] = [0, 15, 250, 15]
+        self._layout['line2'] = [0, 103, 250, 103]
+        self._layout['shakes'] = (0, 105)
+        self._layout['mode_right_edge'] = (249, 105)
         self._layout.pop('mode', None)
-        # last_pwnd_name (the last-handshake SSID, dynamically positioned
-        # just right of 'shakes' -- see agent.py's _update_handshakes())
-        # shares this row with mode_right_edge and has no length limit of
-        # its own, so a long SSID runs straight into AUTO/MANU/'  AI'/
-        # TRAIN. Measured against TRAIN's real rendered width (the widest
-        # of the four), not a guessed character count, plus 6px of
-        # breathing room.
         self._layout['last_pwnd_max_x'] = self._layout['mode_right_edge'][0] - fonts.Bold.getlength('TRAIN') - 6
-        self._layout['ip1'] = (0, 96)
-        self._layout['lifetime_trained'] = (125, 96)
-        self._layout['memtemp_header'] = (155, 76)
         self._layout['status'] = {
-            'pos': (125, 20),
+            'pos': (108, 22),
             'font': fonts.status_font(fonts.Medium),
-            'max': 20
+            'max': 22,
+            'lines': 4
         }
 
         return self._layout
