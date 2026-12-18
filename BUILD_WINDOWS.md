@@ -34,8 +34,13 @@ Depois:
 docker run --privileged --rm --name pwnbuild --dns=8.8.8.8 `
   -v /dev:/dev -v /lib/modules:/lib/modules -v pwnbuild:/build `
   -v "${PWD}\run_build.sh:/run_build.sh:ro" -w /build `
-  debian:bookworm /bin/bash /run_build.sh
+  debian:trixie /bin/bash /run_build.sh
 ```
+
+Use `debian:trixie` como container host: o `qemu-user-static` 10.x do
+Trixie e mais estavel que o 7.2 do Bookworm. Com o qemu 7.2 o
+`apt-get purge` do Kali abortou com `Segmentation fault` no prerm de
+`python3-pyqtgraph`.
 
 O primeiro build baixa a imagem Kali ARM64 2026.1 (~3,3 GB), provisiona o
 sistema em chroot com QEMU e compila o kernel: cerca de 1 hora. O resultado
