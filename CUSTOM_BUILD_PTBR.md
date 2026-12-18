@@ -23,8 +23,9 @@ A2C funcionando de verdade.
   (I2C 0x36/0x62, carga por GPIO4), com media movel de 20 s, deteccao de
   leituras invalidas, debounce de 3 leituras baixas e shutdown seguro.
 - `builder/pwnagotchi.sh`: neutraliza temporariamente scripts `prerm`/`postrm`
-  de pacotes Python durante o purge (contorno para segfault intermitente do
-  qemu-user) e restaura os scripts dos pacotes mantidos.
+  de pacotes Python durante o purge e os helpers `py3compile`/`py3clean` e
+  hooks `runtime.d` durante a instalacao dos pacotes (contorno para segfault
+  intermitente do qemu-user) e restaura tudo depois.
 - `builder/pwnagotchi.sh`: cria manualmente nos `/dev/loopXpY` a partir de
   `/sys/class/block` quando o container nao tem udev.
 - `pwnagotchi/ai/featurizer.py`: `describe()` agora retorna shape 1D, igual ao

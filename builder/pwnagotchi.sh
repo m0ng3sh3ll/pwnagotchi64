@@ -128,6 +128,21 @@ echo "force-unsafe-io" > /etc/dpkg/dpkg.cfg.d/force-unsafe-io
 echo "  -> [Chroot] Forcing apt to IPv4 (avoids hangs on IPv6-without-a-route networks)..."
 echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
 
+# qemu-user occasionally segfaults while executing the dh_python3 maintainer
+# scripts of the desktop packages being purged. The scripts only clean pycache
+# for packages that are about to be deleted anyway, so stub them for the purge
+# and restore the originals for packages that remain installed.
+echo "  -> [Chroot] Neutralizing Python maintainer scripts during purge (qemu-user workaround)..."
+mkdir -p /tmp/dpkg-script-backup
+for f in /var/lib/dpkg/info/*.prerm /var/lib/dpkg/info/*.postrm; do
+    [ -f "$f" ] || continue
+    if grep -qE 'py3clean|python3 -c' "$f"; then
+        cp -a "$f" /tmp/dpkg-script-backup/
+        printf '#!/bin/sh\nexit 0\n' > "$f"
+        chmod 755 "$f"
+    fi
+done
+
 echo "  -> [Chroot] PHASE 4.1: Aggressive Base System Purge..."
 apt-get purge -y --allow-remove-essential \
     kali-desktop-core kali-desktop-xfce kali-linux-default x11-common kali-linux-headless \
@@ -139,8 +154,39 @@ echo "  -> [Chroot] PHASE 4.2: Sweeping up orphaned dependencies..."
 apt-get autoremove --purge -y
 apt-get clean
 
+echo "  -> [Chroot] Restoring maintainer scripts for packages still installed..."
+for f in /tmp/dpkg-script-backup/*; do
+    [ -f "$f" ] || continue
+    base="$(basename "$f")"
+    pkg="${base%.*}"
+    if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed'; then
+        cp -a "$f" "/var/lib/dpkg/info/$base"
+    fi
+done
+rm -rf /tmp/dpkg-script-backup
+
 echo "  -> [Chroot] PHASE 4.3: Updating lean repository list..."
 apt-get update -y
+
+# Bytecode-compilation helpers spawn Python from package postinst hooks; under
+# qemu-user those hooks occasionally segfault and abort the whole apt
+# transaction. They are optional (Python compiles .pyc on demand), so stub
+# them for the duration of the base package installation and restore after.
+echo "  -> [Chroot] Stubbing Python bytecode hooks for qemu-user stability..."
+dpkg-divert --local --rename --add /usr/bin/py3compile >/dev/null
+printf '#!/bin/sh\nexit 0\n' > /usr/bin/py3compile
+chmod 755 /usr/bin/py3compile
+dpkg-divert --local --rename --add /usr/bin/py3clean >/dev/null
+printf '#!/bin/sh\nexit 0\n' > /usr/bin/py3clean
+chmod 755 /usr/bin/py3clean
+if [ -d /usr/share/python3/runtime.d ]; then
+    tar -C / -cf /tmp/runtime.d.tar usr/share/python3/runtime.d
+    for f in /usr/share/python3/runtime.d/*.rtupdate; do
+        [ -f "$f" ] || continue
+        printf '#!/bin/sh\nexit 0\n' > "$f"
+        chmod 755 "$f"
+    done
+fi
 
 echo "  -> [Chroot] PHASE 4.4: Installing core packages from apt-requirements.txt..."
 grep -vE '^\s*#|^\s*$' /tmp/apt-requirements.txt | xargs apt-get install -y
@@ -252,6 +298,14 @@ sed -i 's|^ExecStart=.*bluetoothd.*|ExecStart=/usr/libexec/bluetooth/bluetoothd 
 
 echo "  -> [Chroot] Disabling hciuart.service (superseded by dtparam=krnbt=on)..."
 systemctl disable hciuart.service 2>/dev/null || true
+
+echo "  -> [Chroot] Restoring Python bytecode hooks..."
+dpkg-divert --remove --rename /usr/bin/py3compile >/dev/null 2>&1 || true
+dpkg-divert --remove --rename /usr/bin/py3clean >/dev/null 2>&1 || true
+if [ -f /tmp/runtime.d.tar ]; then
+    tar -C / -xf /tmp/runtime.d.tar
+    rm -f /tmp/runtime.d.tar
+fi
 
 echo "  -> [Chroot] Base-stage cleanup..."
 rm -f /etc/dpkg/dpkg.cfg.d/force-unsafe-io
