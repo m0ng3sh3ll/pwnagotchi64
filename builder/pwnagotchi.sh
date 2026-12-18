@@ -319,6 +319,19 @@ if [ -f /tmp/runtime.d.tar ]; then
     rm -f /tmp/runtime.d.tar
 fi
 
+# The purge ran with py3clean stubbed, so purged Python packages can leave
+# directories containing only stale __pycache__ entries. Such a directory
+# becomes a namespace package and can shadow real imports (e.g. simplejson).
+echo "  -> [Chroot] Removing orphaned __pycache__-only directories..."
+for d in /usr/lib/python3/dist-packages/* /usr/local/lib/python3*/dist-packages/*; do
+    [ -d "$d" ] || continue
+    if find "$d" -name '__pycache__' -print -quit 2>/dev/null | grep -q .; then
+        if [ -z "$(find "$d" -type f \( -name '*.py' -o -name '*.so' \) -print -quit 2>/dev/null)" ]; then
+            rm -rf "$d"
+        fi
+    fi
+done
+
 echo "  -> [Chroot] Base-stage cleanup..."
 rm -f /etc/dpkg/dpkg.cfg.d/force-unsafe-io
 rm -rf /tmp/* /var/lib/apt/lists/*

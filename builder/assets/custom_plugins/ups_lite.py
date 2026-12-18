@@ -52,13 +52,19 @@ class UpsLite(plugins.Plugin):
         if configured:
             self._address = configured
         else:
-            # Probe v1.3 at 0x62 first, fall back to v1.2 at 0x36.
+            # Probe v1.3 at 0x62 first, but only accept it if the registers
+            # actually decode to a plausible battery voltage/capacity.
+            # Some boards ACK other addresses and return garbage.
+            self._address = 0x36
             try:
-                self._bus.read_word_data(0x62, 2)
-                self._address = 0x62
-                self._bus.write_word_data(0x62, 0x0A, 0x30)
+                v_raw = self._bus.read_word_data(0x62, 2)
+                c_raw = self._bus.read_word_data(0x62, 4)
+                voltage, capacity = self._decode(v_raw, c_raw)
+                if 1.0 <= voltage <= 6.0 and 0.0 <= capacity <= 110.0:
+                    self._address = 0x62
+                    self._bus.write_word_data(0x62, 0x0A, 0x30)
             except Exception:
-                self._address = 0x36
+                pass
 
         try:
             import RPi.GPIO as GPIO
@@ -102,17 +108,21 @@ class UpsLite(plugins.Plugin):
             ),
         )
 
+    @staticmethod
+    def _decode(v_raw, c_raw):
+        v_swapped = struct.unpack("<H", struct.pack(">H", v_raw))[0]
+        c_swapped = struct.unpack("<H", struct.pack(">H", c_raw))[0]
+        voltage = v_swapped * 1.25 / 1000.0 / 16.0
+        capacity = c_swapped / 256.0
+        return voltage, capacity
+
     def _read_raw(self):
         with self._lock:
             if self._bus is None:
                 return None
             v_raw = self._bus.read_word_data(self._address, 2)
             c_raw = self._bus.read_word_data(self._address, 4)
-        v_swapped = struct.unpack("<H", struct.pack(">H", v_raw))[0]
-        c_swapped = struct.unpack("<H", struct.pack(">H", c_raw))[0]
-        voltage = v_swapped * 1.25 / 1000.0 / 16.0
-        capacity = c_swapped / 256.0
-        return voltage, capacity
+        return self._decode(v_raw, c_raw)
 
     def _read_charging(self):
         if self._gpio is None:
