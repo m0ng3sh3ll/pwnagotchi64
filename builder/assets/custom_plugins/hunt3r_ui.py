@@ -19,7 +19,7 @@ def _safe_val(ui, key, default=''):
         return default
 
 
-class Hut3rOverlay(Widget):
+class Hunt3rOverlay(Widget):
     """Full-canvas overlay: rotating info page and handshake splash."""
 
     def __init__(self, plugin):
@@ -37,7 +37,7 @@ class Hut3rOverlay(Widget):
         drawer.rectangle([0, 0, w, h], fill=bg)
 
         if mode == 'info':
-            drawer.text((4, 1), 'Hut3rSh3ll // STATUS', font=fonts.Bold, fill=fg)
+            drawer.text((4, 1), 'Hunt3rSh3ll // STATUS', font=fonts.Bold, fill=fg)
             drawer.line([0, 13, w, 13], fill=fg, width=1)
             y = 17
             for label, value in self._plugin.info_lines:
@@ -55,15 +55,15 @@ class Hut3rOverlay(Widget):
                         anchor='ma', fill=fg)
             drawer.text((w // 2, 78), '> shell aberto em breve', font=fonts.Medium,
                         anchor='ma', fill=fg)
-            drawer.text((w // 2, 99), '[+] Hut3rSh3ll', font=fonts.BoldSmall,
+            drawer.text((w // 2, 99), '[+] Hunt3rSh3ll', font=fonts.BoldSmall,
                         anchor='ma', fill=fg)
 
 
-class Hut3rUi(plugins.Plugin):
+class Hunt3rUi(plugins.Plugin):
     __author__ = 'm0ng3sh3ll'
     __version__ = '1.0.0'
     __license__ = 'GPL3'
-    __description__ = 'Hut3rSh3ll rotating status page and handshake splash screen'
+    __description__ = 'Hunt3rSh3ll rotating status page and handshake splash screen'
 
     def __init__(self):
         self._ui = None
@@ -94,16 +94,16 @@ class Hut3rUi(plugins.Plugin):
             self.pwnd_seconds = float(self.options.get('pwnd_seconds', 5))
         except Exception:
             self.pwnd_seconds = 5.0
-        logging.info('[hut3r_ui] loaded (cycle=%ss info=%ss pwnd=%ss)',
+        logging.info('[hunt3r_ui] loaded (cycle=%ss info=%ss pwnd=%ss)',
                      self.cycle_seconds, self.info_seconds, self.pwnd_seconds)
 
     def on_ui_setup(self, ui):
         self._ui = ui
-        self._overlay = Hut3rOverlay(self)
+        self._overlay = Hunt3rOverlay(self)
         try:
-            ui.add_element('hut3r_overlay', self._overlay)
+            ui.add_element('hunt3r_overlay', self._overlay)
         except Exception:
-            logging.exception('[hut3r_ui] could not add overlay element')
+            logging.exception('[hunt3r_ui] could not add overlay element')
         self._next_info = time.time() + self.cycle_seconds
         self._stop.clear()
         if self._thread is None or not self._thread.is_alive():
@@ -114,7 +114,7 @@ class Hut3rUi(plugins.Plugin):
         self._stop.set()
         self._wake.set()
         try:
-            ui.remove_element('hut3r_overlay')
+            ui.remove_element('hunt3r_overlay')
         except Exception:
             pass
 
@@ -138,7 +138,7 @@ class Hut3rUi(plugins.Plugin):
         self.mode = 'pwnd'
         self._force_update()
         self._wake.set()
-        logging.info('[hut3r_ui] splash PWND! for %s', self.pwnd_ssid)
+        logging.info('[hunt3r_ui] splash PWND! for %s', self.pwnd_ssid)
 
     def _force_update(self):
         ui = self._ui
@@ -147,7 +147,7 @@ class Hut3rUi(plugins.Plugin):
         try:
             ui.update(force=True)
         except Exception as e:
-            logging.debug('[hut3r_ui] force update failed: %s', e)
+            logging.debug('[hunt3r_ui] force update failed: %s', e)
 
     def _move_overlay_to_top(self):
         ui = self._ui
@@ -157,11 +157,11 @@ class Hut3rUi(plugins.Plugin):
             with ui._lock:
                 state = ui._state
                 with state._lock:
-                    state._state.pop('hut3r_overlay', None)
-                    state._state['hut3r_overlay'] = self._overlay
-                    state._changes['hut3r_overlay'] = True
+                    state._state.pop('hunt3r_overlay', None)
+                    state._state['hunt3r_overlay'] = self._overlay
+                    state._changes['hunt3r_overlay'] = True
         except Exception as e:
-            logging.debug('[hut3r_ui] could not reorder overlay: %s', e)
+            logging.debug('[hunt3r_ui] could not reorder overlay: %s', e)
 
     def _loop(self):
         # Let the other plugins finish their ui_setup callbacks, then make
@@ -187,7 +187,7 @@ class Hut3rUi(plugins.Plugin):
                     self._next_main = now + self.info_seconds
                     self._force_update()
             except Exception:
-                logging.exception('[hut3r_ui] loop error')
+                logging.exception('[hunt3r_ui] loop error')
             self._wake.wait(0.5)
             self._wake.clear()
 

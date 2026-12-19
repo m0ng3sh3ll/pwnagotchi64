@@ -419,7 +419,7 @@ cp "$TARBALL" /mnt/tmp/
 cp -r builder/assets/bettercap /mnt/tmp/bettercap_assets
 cp -r builder/assets/system/ /mnt/tmp/system/
 cp -r builder/assets/custom_plugins /mnt/tmp/custom_plugins
-cp -r builder/assets/faces_hut3r /mnt/tmp/faces_hut3r
+cp -r builder/assets/faces_hunt3r /mnt/tmp/faces_hunt3r
 cp builder/assets/firmware/rt2870.bin /mnt/tmp/rt2870.bin
 
 cp builder/assets/boot/config.txt /mnt/boot/firmware/config.txt
@@ -499,16 +499,16 @@ echo "  -> [Chroot] Installing custom plugins, faces and hardware config..."
 mkdir -p /home/$NEW_USER/custom_plugins /root/faces
 cp /tmp/custom_plugins/*.py /home/$NEW_USER/custom_plugins/
 chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/custom_plugins
-cp /tmp/faces_hut3r/*.png /root/faces/
+cp /tmp/faces_hunt3r/*.png /root/faces/
 install -m 644 /tmp/rt2870.bin /usr/lib/firmware/rt2870.bin
 chmod 644 /root/faces/*.png
 cat > /etc/pwnagotchi/config.toml <<'PWN_CONFIG'
-# Hut3rSh3ll preset: Raspberry Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2.
+# Hunt3rSh3ll preset: Raspberry Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2.
 # Keep this file for your own overrides; /etc/pwnagotchi/default.toml is
 # regenerated on every start.
 
 main.custom_plugins = "/home/pwn/custom_plugins"
-main.name = "Hut3rSh3ll"
+main.name = "Hunt3rSh3ll"
 main.lang = "pt-BR"
 
 [ai]
@@ -530,7 +530,7 @@ smoothing_seconds = 20
 monitor_interval = 15
 low_readings = 3
 
-[main.plugins.hut3r_ui]
+[main.plugins.hunt3r_ui]
 enabled = true
 cycle_seconds = 20
 info_seconds = 8

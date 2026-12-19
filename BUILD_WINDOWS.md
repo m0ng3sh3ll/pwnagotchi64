@@ -62,7 +62,7 @@ scripts Python de purge/instalacao (`prerm`/`postrm`, `py3compile`,
 O primeiro build baixa a imagem Kali ARM64 2026.1 (~3,3 GB), provisiona o
 sistema em chroot com QEMU, instala/atualiza kernel `6.12.119+rpt` e
 `brcmfmac-nexmon-dkms 6.12.5`, compila o kernel `kernel8-sdiofix.img` e instala
-Pwnagotchi + plugins/faces/config Hut3rSh3ll: cerca de 1 hora. O resultado
+Pwnagotchi + plugins/faces/config Hunt3rSh3ll: cerca de 1 hora. O resultado
 fica no volume em `/build/dist/pwnagotchi64-0.0.1.2.img`; o base cacheado
 `base_pwnagotchi.img` acelera os proximos builds para poucos minutos.
 

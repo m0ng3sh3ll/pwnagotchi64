@@ -1,8 +1,8 @@
 # Pwnagotchi 64-Bit AI Edition — User Guide
 
-> **Nota do fork Hut3rSh3ll (`m0ng3sh3ll/pwnagotchi64`)**
+> **Nota do fork Hunt3rSh3ll (`m0ng3sh3ll/pwnagotchi64`)**
 >
-> Este fork parte do `ex18a/pwnagotchi64` 0.0.1.2 e adiciona: nome Hud3rSh3ll -> `Hut3rSh3ll`,
+> Este fork parte do `ex18a/pwnagotchi64` 0.0.1.2 e adiciona: nome Hunt3rSh3ll -> `Hunt3rSh3ll`,
 > idioma `pt-BR`, sprites PNG proprios em `/root/faces`, layout novo da Waveshare 2.13 V3,
 > segunda pagina de status rotativa (`WIFI`, bateria, IP, temperatura, CPU/RAM, IA/rede),
 > splash `PWND!` ao capturar handshake, plugin UPS Lite robusto (`--%` quando o gauge nao

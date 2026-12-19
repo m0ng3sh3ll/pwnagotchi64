@@ -1,4 +1,4 @@
-# Hut3rSh3ll — Pwnagotchi 64-bit AI Edition
+# Hunt3rSh3ll — Pwnagotchi 64-bit AI Edition
 
 Fork pessoal de [`ex18a/pwnagotchi64`](https://github.com/ex18a/pwnagotchi64) v0.0.1.2, mantido em
 [`m0ng3sh3ll/pwnagotchi64`](https://github.com/m0ng3sh3ll/pwnagotchi64).
@@ -32,10 +32,10 @@ incluidos (`brcmfmac` interno, `rtw88_8822bu/cu`, `88XXau` e `firmware-realtek`)
 - **Display Waveshare**:
   - `epdconfig.py`: detecta `/dev/gpiomem` e driver `rpi-gpiomem` do kernel 6.12 (antes caia no
     fallback Jetson e quebrava a inicializacao).
-  - `waveshare3.py`: layout Hut3rSh3ll com face/icone a esquerda, nome/status a direita e rodape
+  - `waveshare3.py`: layout Hunt3rSh3ll com face/icone a esquerda, nome/status a direita e rodape
     limpo.
-- **UI Hut3rSh3ll** (`/home/pwn/custom_plugins/hut3r_ui.py`):
-  - Nome do dispositivo: `Hut3rSh3ll`; idioma `pt-BR`.
+- **UI Hunt3rSh3ll** (`/home/pwn/custom_plugins/hunt3r_ui.py`):
+  - Nome do dispositivo: `Hunt3rSh3ll`; idioma `pt-BR`.
   - 26 sprites PNG de caveira/hacker em `/root/faces` (dormindo, olhando, feliz, bravo, upload etc.).
   - Segunda pagina rotativa (`WIFI`, bateria, IP, temperatura, CPU/RAM, IA, rede).
   - Splash `PWND!` por 5 s quando captura handshake.
@@ -105,6 +105,6 @@ Detalhes tecnicos completos: [`CUSTOM_BUILD_PTBR.md`](CUSTOM_BUILD_PTBR.md).
 Base original por [evilsocket](https://github.com/evilsocket). Fork 64-bit/AI por
 [ex18a](https://github.com/ex18a). Contribuicoes de
 [aluminum-ice](https://github.com/aluminum-ice) e [jayofelony](https://github.com/jayofelony).
-Personalizacoes Hut3rSh3ll por [m0ng3sh3ll](https://github.com/m0ng3sh3ll).
+Personalizacoes Hunt3rSh3ll por [m0ng3sh3ll](https://github.com/m0ng3sh3ll).
 
 Licenca GPL-3.0, herdada do projeto original.

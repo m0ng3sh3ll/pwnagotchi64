@@ -23,8 +23,8 @@ class WaveshareV3(DisplayImpl):
         fonts.setup(10, 8, 10, 35, 25, 9)
         self._layout['width'] = 250
         self._layout['height'] = 122
-        # Hut3rSh3ll layout: clean main page; secondary data lives on the
-        # rotating status page drawn by the hut3r_ui custom plugin.
+        # Hunt3rSh3ll layout: clean main page; secondary data lives on the
+        # rotating status page drawn by the hunt3r_ui custom plugin.
         self._layout['face'] = (6, 31)
         self._layout['face_width'] = 96
         self._layout['name'] = (4, 17)

@@ -1,4 +1,4 @@
-# Build personalizado: Hut3rSh3ll — Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2 + IA
+# Build personalizado: Hunt3rSh3ll — Pi Zero 2 W + Waveshare 2.13 V3 + UPS Lite V1.2 + IA
 
 Este fork parte de `ex18a/pwnagotchi64` v0.0.1.2 (Kali ARM64, PyTorch,
 Stable-Baselines3) e e mantido em `m0ng3sh3ll/pwnagotchi64`. O objetivo e ter
@@ -25,14 +25,14 @@ Waveshare 2.13 V3 e UPS Lite V1.2.
 - `pwnagotchi/ui/hw/libs/waveshare/*/epdconfig.py`: detecta `/dev/gpiomem`,
   `rpi-gpiomem` e `gpiomem-bcm2835` (kernel 6.12 usa `rpi-gpiomem`; antes caia
   no fallback Jetson e derrubava o servico).
-- `pwnagotchi/ui/hw/waveshare3.py`: layout Hut3rSh3ll (face/icone a esquerda,
+- `pwnagotchi/ui/hw/waveshare3.py`: layout Hunt3rSh3ll (face/icone a esquerda,
   nome/status a direita, rodape limpo, pagina de status separada).
-- `builder/assets/custom_plugins/hut3r_ui.py`: segunda pagina rotativa com IP,
+- `builder/assets/custom_plugins/hunt3r_ui.py`: segunda pagina rotativa com IP,
   `WIFI` (interface/driver ativo: `INT wlan0 (brcmfmac)` ou `EXT wlanX (driver)`),
   bateria, temperatura, CPU/RAM, IA/AGE, rede/PWND; splash `PWND!` por 5 s ao
   capturar handshake. Config: `cycle_seconds=20`, `info_seconds=8`,
   `pwnd_seconds=5`.
-- `builder/assets/faces_hut3r/`: 26 sprites PNG de caveira/hacker instalados em
+- `builder/assets/faces_hunt3r/`: 26 sprites PNG de caveira/hacker instalados em
   `/root/faces` (`ui.faces.png = true`).
 - `builder/assets/custom_plugins/ups_lite.py`: UPS Lite v1.1/v1.2/v1.3, procura
   `0x36` primeiro (V1.2/MAX17040G) e depois `0x62` (V1.3), valida leitura,
@@ -41,15 +41,15 @@ Waveshare 2.13 V3 e UPS Lite V1.2.
 - `builder/assets/firmware/rt2870.bin`: firmware Ralink RT28xx/RT5572 instalado
   em `/usr/lib/firmware/rt2870.bin` (adaptador `148f:5572`).
 - `pwnagotchi/defaults.toml` e `builder/pwnagotchi.sh`: preset inicial
-  - `main.name = "Hut3rSh3ll"`, `main.lang = "pt-BR"`
+  - `main.name = "Hunt3rSh3ll"`, `main.lang = "pt-BR"`
   - `ui.display.type = "waveshare_3"`, `rotation = 180`
   - `ui.fps = 0.25`, `ui.cursor = false`, `full_refresh_every = 300`
   - `ui.faces.png = true`, `image_dir = "/root/faces"`
   - `ai.enabled = true`
   - `main.plugins.ups_lite.enabled = true`, `shutdown = 8`
-  - `main.plugins.hut3r_ui.enabled = true`
+  - `main.plugins.hunt3r_ui.enabled = true`
   - `IPDisplay`, `memtemp`, `dev-ai-trained` e `portrait-mode` desligados
-    (dados secundarios foram para a pagina de status do `hut3r_ui`)
+    (dados secundarios foram para a pagina de status do `hunt3r_ui`)
   - `automatic-updates`: `repo = "m0ng3sh3ll/pwnagotchi64"`, `install = false`
 - `builder/pwnagotchi.sh`:
   - neutraliza temporariamente `prerm`/`postrm` de pacotes Python e os helpers

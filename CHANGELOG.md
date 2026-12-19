@@ -1,6 +1,6 @@
 # Changelog
 
-## Hut3rSh3ll fork (2026-12-18)
+## Hunt3rSh3ll fork (2026-12-18)
 
 Custom fork maintained at `m0ng3sh3ll/pwnagotchi64`, based on ex18a/pwnagotchi64 0.0.1.2.
 
@@ -11,11 +11,11 @@ Custom fork maintained at `m0ng3sh3ll/pwnagotchi64`, based on ex18a/pwnagotchi64
 
 ### Display & UI
 - `epdconfig.py`: Raspberry Pi detection now checks `/dev/gpiomem` and `rpi-gpiomem` (kernel 6.12).
-- New Hut3rSh3ll layout for Waveshare 2.13 V3 (`waveshare3.py`).
-- New custom plugin `hut3r_ui.py`: rotating status page (IP, `WIFI` interface/driver,
+- New Hunt3rSh3ll layout for Waveshare 2.13 V3 (`waveshare3.py`).
+- New custom plugin `hunt3r_ui.py`: rotating status page (IP, `WIFI` interface/driver,
   battery, temp, CPU/RAM, AI/AGE, network/PWND), `PWND!` splash on handshake.
 - 26 custom PNG face sprites installed in `/root/faces` (`ui.faces.png = true`).
-- Device renamed to `Hut3rSh3ll`, language `pt-BR`, `ui.fps = 0.25`, `ui.cursor = false`.
+- Device renamed to `Hunt3rSh3ll`, language `pt-BR`, `ui.fps = 0.25`, `ui.cursor = false`.
 
 ### Hardware & build
 - Custom UPS Lite plugin with 0x36 (MAX17040G) / 0x62 (CW2015) detection, vendor
