@@ -118,10 +118,12 @@ atualizar de verdade, publique um release com tag maior (por exemplo
   `pwnagotchi` e `bettercap` ativos.
 - Display Waveshare 2.13 V3: inicializa, faz refresh completo e parcial.
 - IA: carrega e treina; `brain.nn`/`brain.json` em `/root`.
-- UPS Lite V1.2: se o MAX17040G nao responder em `0x36`, aparece `--%` e log
-  `fuel gauge not found at 0x36/0x62`; checar conector da bateria, carga e
-  pinos I2C 2/3. O `0x62` observado em alguns scans responde leitura zero/erro
-  e nao e o gauge.
+- UPS Lite: o plugin suporta `0x36` (MAX17040G, V1.2) e `0x62` (CW2015, V1.3).
+  O CW2015 precisa de QuickStart (`write_word_data(0x62, 0x0A, 0x30)`) antes da
+  leitura e usa tensao `swapped * 0.305 / 1000`; o MAX17040G usa
+  `swapped * 1.25 / 1000 / 16`. Na placa validada o gauge respondendo e o
+  CW2015 em `0x62` (bateria lida em 99%, 4.16 V). Se nenhum responder, mostra
+  `--%` e loga `fuel gauge not found at 0x36/0x62`.
 - USB externo: `148f:5572` Ralink usa `rt2800usb` + `rt2870.bin` (incluido).
   AC1300 Realtek RTL8822BU usa `rtw88_8822bu` (kernel + firmware-realtek);
   RTL8812BU exige driver `rtl88x2bu`. Modo CD-ROM exige `usb-modeswitch` ou

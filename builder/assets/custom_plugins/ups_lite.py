@@ -36,6 +36,7 @@ class UpsLite(plugins.Plugin):
         self._charging = False
         self._low_count = 0
         self._shutdown_triggered = False
+        self._announced = False
         self._stop = threading.Event()
         self._thread = None
 
@@ -97,38 +98,43 @@ class UpsLite(plugins.Plugin):
             ),
         )
 
+    def _init_gauge(self, addr):
+        """Run the vendor quick-start sequence before reading a gauge."""
+        if addr == 0x36:
+            # MAX17040G (UPS Lite V1.2): PowerOnReset + QuickStart
+            try:
+                self._bus.write_word_data(0x36, 0xFE, 0x0054)
+            except Exception:
+                pass
+            self._bus.write_word_data(0x36, 0x06, 0x4000)
+        elif addr == 0x62:
+            # CW2015 (UPS Lite V1.3): QuickStart wakes the fuel gauge;
+            # before this write it ACKs but returns zeros.
+            self._bus.write_word_data(0x62, 0x0A, 0x30)
+
     def _find_gauge(self, candidates):
         for addr in candidates:
             try:
-                if addr == 0x62:
-                    # v1.3 CW2015-style boards need mode init before reads.
-                    try:
-                        v_raw = self._bus.read_word_data(addr, 2)
-                        c_raw = self._bus.read_word_data(addr, 4)
-                    except Exception:
-                        self._bus.write_word_data(0x62, 0x0A, 0x30)
-                        v_raw = self._bus.read_word_data(addr, 2)
-                        c_raw = self._bus.read_word_data(addr, 4)
-                else:
-                    v_raw = self._bus.read_word_data(addr, 2)
-                    c_raw = self._bus.read_word_data(addr, 4)
-                voltage, capacity = self._decode(v_raw, c_raw)
+                self._init_gauge(addr)
+                v_raw = self._bus.read_word_data(addr, 2)
+                c_raw = self._bus.read_word_data(addr, 4)
+                voltage, capacity = self._decode(addr, v_raw, c_raw)
                 if 1.0 <= voltage <= 6.0 and 0.0 <= capacity <= 110.0:
-                    if addr == 0x62:
-                        try:
-                            self._bus.write_word_data(0x62, 0x0A, 0x30)
-                        except Exception:
-                            pass
                     return addr
             except Exception:
                 continue
         return None
 
     @staticmethod
-    def _decode(v_raw, c_raw):
+    def _decode(addr, v_raw, c_raw):
         v_swapped = struct.unpack("<H", struct.pack(">H", v_raw))[0]
         c_swapped = struct.unpack("<H", struct.pack(">H", c_raw))[0]
-        voltage = v_swapped * 1.25 / 1000.0 / 16.0
+        if addr == 0x62:
+            # CW2015: LSB = 305 uV
+            voltage = v_swapped * 0.305 / 1000.0
+        else:
+            # MAX17040G: LSB = 1.25mV / 16
+            voltage = v_swapped * 1.25 / 1000.0 / 16.0
         capacity = c_swapped / 256.0
         return voltage, capacity
 
@@ -144,7 +150,7 @@ class UpsLite(plugins.Plugin):
                 logging.info("[ups_lite] fuel gauge detected at 0x%02x", self._address)
             v_raw = self._bus.read_word_data(self._address, 2)
             c_raw = self._bus.read_word_data(self._address, 4)
-        return self._decode(v_raw, c_raw)
+        return self._decode(self._address, v_raw, c_raw)
 
     def _read_charging(self):
         if self._gpio is None:
@@ -166,8 +172,15 @@ class UpsLite(plugins.Plugin):
         voltage, capacity = raw
         # Reject obviously bogus values before they poison the average.
         if not (0.0 <= capacity <= 110.0) or not (1.0 <= voltage <= 6.0):
-            logging.debug("[ups_lite] ignoring implausible reading: %.2fV %.1f%%", voltage, capacity)
-            return None
+            # Try re-initializing once: CW2015 can fall asleep and answer 0.
+            try:
+                self._init_gauge(self._address)
+                voltage, capacity = self._read_raw()
+            except Exception:
+                pass
+            if not (0.0 <= capacity <= 110.0) or not (1.0 <= voltage <= 6.0):
+                logging.debug("[ups_lite] ignoring implausible reading: %.2fV %.1f%%", voltage, capacity)
+                return None
         capacity = max(0.0, min(100.0, capacity))
 
         charging = self._read_charging()
@@ -181,6 +194,10 @@ class UpsLite(plugins.Plugin):
 
         self._capacity = int(round(sum(r[1] for r in self._history) / len(self._history)))
         self._voltage = sum(r[2] for r in self._history) / len(self._history)
+        if not self._announced:
+            self._announced = True
+            logging.info("[ups_lite] battery %d%% %.2fV %s", self._capacity, self._voltage,
+                         "CHG" if charging else "BAT")
         self._charging = charging
         return self._capacity
 

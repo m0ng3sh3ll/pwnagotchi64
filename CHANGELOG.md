@@ -18,7 +18,8 @@ Custom fork maintained at `m0ng3sh3ll/pwnagotchi64`, based on ex18a/pwnagotchi64
 - Device renamed to `Hut3rSh3ll`, language `pt-BR`, `ui.fps = 0.25`, `ui.cursor = false`.
 
 ### Hardware & build
-- Custom UPS Lite plugin with 0x36/0x62 detection, smoothing, debounce, safe shutdown;
+- Custom UPS Lite plugin with 0x36 (MAX17040G) / 0x62 (CW2015) detection, vendor
+  quick-start sequences, per-chip voltage decoding, smoothing, debounce, safe shutdown;
   displays `--%` and logs a warning when the fuel gauge does not respond.
 - Bundled `/usr/lib/firmware/rt2870.bin` for Ralink USB adapters.
 - Builder updates kernel to `6.12.119+rpt`, upgrades `brcmfmac-nexmon-dkms` to 6.12.5,

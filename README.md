@@ -14,7 +14,7 @@ Objetivo: imagem 64-bit para **Raspberry Pi Zero 2 W** com **IA A2C funcionando 
 |---|---|
 | Placa | Raspberry Pi Zero 2 W (ARM64) |
 | Tela | Waveshare 2.13 V3 (driver `waveshare_3`) |
-| Bateria | UPS Lite V1.2 (MAX17040G em I2C `0x36`, carga em GPIO4) |
+| Bateria | UPS Lite V1.2 (MAX17040G `0x36`) ou V1.3/clone CW2015 (`0x62`); carga em GPIO4 |
 | Base | Kali GNU/Linux Rolling ARM64 enxuto |
 | Kernel | `6.12.119+rpt-rpi-v8` + `kernel8-sdiofix.img` |
 
