@@ -43,9 +43,15 @@ Waveshare 2.13 V3 e UPS Lite V1.2.
 - `builder/assets/custom_plugins/`: `handshakes-dl.py`, `logtail.py`,
   `session-stats.py`, `auto_backup.py` (scheduler em `/home/pwn/backups`) e
   `aircrackonly.py` (validacao segura com `hcxpcapngtool`). `webcfg` habilitado.
-- Bluetooth: sem plugin `bt-tether`; usa `bt-wizard` + NetworkManager
-  (`[main.plugins]` nao tem entrada de BT). `bluetooth.service` enabled,
-  `dtparam=krnbt=on`, hci0 ativo; parear com `sudo bt-wizard`.
+- Bluetooth: sem plugin `bt-tether`; usa `bt-wizard` + NetworkManager.
+  `bluetooth.service` enabled, `dtparam=krnbt=on`, hci0 ativo; parear com
+  `sudo bt-wizard`.
+- `builder/assets/custom_plugins/pwndroid.py`: plugin do app Android PwnDroid
+  (adaptado com fallback `/home/pwn/handshakes`). Recebe GPS via WebSocket em
+  `bnep0` (gateway da rede Bluetooth, porta 8080), grava `.gps.json` ao lado do
+  PCAP e expoe `/plugins/pwndroid/handshakes.json` para o app. Preset:
+  `enabled = true`, `display = false`, `display_altitude = false`,
+  `interface = "bnep0"`, `port = 8080`. `gps.py` fisico fica desligado no preset.
 - `pwnagotchi/defaults.toml` e `builder/pwnagotchi.sh`: preset inicial
   - `main.name = "Hunt3rSh3ll"`, `main.lang = "pt-BR"`
   - `ui.display.type = "waveshare_3"`, `rotation = 180`

@@ -51,6 +51,7 @@ incluidos (`brcmfmac` interno, `rtw88_8822bu/cu`, `88XXau` e `firmware-realtek`)
   - `session-stats`: estatisticas e graficos da sessao em `/home/pwn/sessions`.
   - `aircrackonly`: valida PCAP com `hcxpcapngtool` e remove capturas sem `WPA*01`/`WPA*02` (adaptado porque `aircrack-ng` nao le o pcapng do bettercap).
   - `webcfg`: editar `config.toml` pela Web UI.
+  - `pwndroid`: recebe GPS do app Android PwnDroid via WebSocket sobre `bnep0`, salva `.gps.json` por handshake e reporta capturas para o app. `display = false` no preset.
 - **Firmware USB**: inclui `/usr/lib/firmware/rt2870.bin` para adaptadores Ralink RT28xx/RT5572.
 - **Build**: correcoes de `qemu-user` no purge/instalacao, kernel `6.12.119`, `brcmfmac-nexmon`
   6.12.5, limpeza de diretorios `__pycache__` orfaos que quebravam `requests`/`simplejson`.

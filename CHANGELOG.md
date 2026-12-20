@@ -23,7 +23,8 @@ Custom fork maintained at `m0ng3sh3ll/pwnagotchi64`, based on ex18a/pwnagotchi64
   displays `--%` and logs a warning when the fuel gauge does not respond.
 - Bundled `/usr/lib/firmware/rt2870.bin` for Ralink USB adapters.
 - Added plugins: `handshakes-dl`, `logtail`, `auto_backup`, `session-stats`,
-  `aircrackonly` (hcxpcapngtool-based, pcapng-safe) and enabled `webcfg`.
+  `aircrackonly` (hcxpcapngtool-based, pcapng-safe), `pwndroid` (phone GPS via
+  WebSocket over Bluetooth PAN, fallback `/home/pwn/handshakes`) and enabled `webcfg`.
   Bluetooth remains system-level via `bt-wizard` + NetworkManager (no `bt-tether` plugin).
 - Builder updates kernel to `6.12.119+rpt`, upgrades `brcmfmac-nexmon-dkms` to 6.12.5,
   works around qemu-user segfaults in Python maintainer scripts, removes orphaned

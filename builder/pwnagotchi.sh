@@ -583,6 +583,13 @@ exclude = [
 [main.plugins.aircrackonly]
 enabled = true
 
+[main.plugins.pwndroid]
+enabled = true
+display = false
+display_altitude = false
+interface = "bnep0"
+port = 8080
+
 [ui]
 fps = 0.25
 cursor = false
