@@ -13,7 +13,8 @@ Custom fork maintained at `m0ng3sh3ll/pwnagotchi64`, based on ex18a/pwnagotchi64
 - `epdconfig.py`: Raspberry Pi detection now checks `/dev/gpiomem` and `rpi-gpiomem` (kernel 6.12).
 - New Hunt3rSh3ll layout for Waveshare 2.13 V3 (`waveshare3.py`).
 - New custom plugin `hunt3r_ui.py`: rotating status page (IP, `WIFI` interface/driver,
-  battery, temp, CPU/RAM, AI/AGE, network/PWND), `PWND!` splash on handshake.
+  `BT` ON/OFF + `bnep0` tether IP, battery, temp, CPU/RAM, AI/AGE, network/PWND),
+  `PWND!` splash on handshake.
 - 26 custom PNG face sprites installed in `/root/faces` (`ui.faces.png = true`).
 - Device renamed to `Hunt3rSh3ll`, language `pt-BR`, `ui.fps = 0.25`, `ui.cursor = false`.
 

@@ -1,3 +1,4 @@
+import glob
 import json
 import logging
 import os
@@ -39,11 +40,11 @@ class Hunt3rOverlay(Widget):
         if mode == 'info':
             drawer.text((4, 1), 'Hunt3rSh3ll // STATUS', font=fonts.Bold, fill=fg)
             drawer.line([0, 13, w, 13], fill=fg, width=1)
-            y = 17
+            y = 15
             for label, value in self._plugin.info_lines:
                 drawer.text((4, y), label, font=fonts.Bold, fill=fg)
                 drawer.text((48, y), str(value)[:33], font=fonts.Medium, fill=fg)
-                y += 12
+                y += 11
             return
 
         if mode == 'pwnd':
@@ -239,6 +240,40 @@ class Hunt3rUi(plugins.Plugin):
                 continue
         kind = 'INT' if (src_iface == 'wlan0' and driver == 'brcmfmac') else 'EXT'
         lines.append(('WIFI', '%s %s (%s)' % (kind, src_iface, driver)))
+
+        # Bluetooth adapter state and Bluetooth PAN tether address.
+        bt_on = False
+        bt_ip = ''
+        try:
+            out = subprocess.check_output(['bluetoothctl', 'show'], text=True, timeout=2)
+            for raw in out.splitlines():
+                s = raw.strip()
+                if s.lower().startswith('powered:'):
+                    bt_on = s.split(':', 1)[1].strip().lower() == 'yes'
+        except Exception:
+            # Fallback: rfkill state of the first hci controller.
+            for state_path in glob.glob('/sys/class/bluetooth/hci*/rfkill*/state'):
+                try:
+                    with open(state_path) as fp:
+                        bt_on = fp.read().strip() == '1'
+                    break
+                except Exception:
+                    pass
+        try:
+            out = subprocess.check_output(['ip', '-4', '-o', 'addr', 'show', 'bnep0'],
+                                          text=True, timeout=2)
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 4:
+                    bt_ip = parts[3].split('/')[0]
+                    break
+        except Exception:
+            pass
+        if bt_on:
+            bt_text = 'ON' if not bt_ip else 'ON tether %s' % bt_ip
+        else:
+            bt_text = 'OFF'
+        lines.append(('BT', bt_text))
 
         # Battery from the UPS Lite element (updated by ups_lite plugin)
         bat_val = _safe_val(ui, 'ups_val')

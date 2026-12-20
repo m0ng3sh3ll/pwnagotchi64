@@ -37,7 +37,7 @@ incluidos (`brcmfmac` interno, `rtw88_8822bu/cu`, `88XXau` e `firmware-realtek`)
 - **UI Hunt3rSh3ll** (`/home/pwn/custom_plugins/hunt3r_ui.py`):
   - Nome do dispositivo: `Hunt3rSh3ll`; idioma `pt-BR`.
   - 26 sprites PNG de caveira/hacker em `/root/faces` (dormindo, olhando, feliz, bravo, upload etc.).
-  - Segunda pagina rotativa (`WIFI`, bateria, IP, temperatura, CPU/RAM, IA, rede).
+  - Segunda pagina rotativa (`WIFI`, `BT` ON/OFF + IP tether `bnep0`, bateria, IP, temperatura, CPU/RAM, IA, rede).
   - Splash `PWND!` por 5 s quando captura handshake.
   - `ui.fps = 0.25`, `ui.cursor = false`, refresh completo a cada 300 frames.
 - **UPS Lite** (`/home/pwn/custom_plugins/ups_lite.py`):

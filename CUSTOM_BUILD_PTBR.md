@@ -29,8 +29,8 @@ Waveshare 2.13 V3 e UPS Lite V1.2.
   nome/status a direita, rodape limpo, pagina de status separada).
 - `builder/assets/custom_plugins/hunt3r_ui.py`: segunda pagina rotativa com IP,
   `WIFI` (interface/driver ativo: `INT wlan0 (brcmfmac)` ou `EXT wlanX (driver)`),
-  bateria, temperatura, CPU/RAM, IA/AGE, rede/PWND; splash `PWND!` por 5 s ao
-  capturar handshake. Config: `cycle_seconds=20`, `info_seconds=8`,
+  `BT` (`ON`/`OFF` e IP quando `bnep0` tether ativo), bateria, temperatura,
+  CPU/RAM, IA/AGE, rede/PWND; splash `PWND!` por 5 s ao capturar handshake. Config: `cycle_seconds=20`, `info_seconds=8`,
   `pwnd_seconds=5`.
 - `builder/assets/faces_hunt3r/`: 26 sprites PNG de caveira/hacker instalados em
   `/root/faces` (`ui.faces.png = true`).
