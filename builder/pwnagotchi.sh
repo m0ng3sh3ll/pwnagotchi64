@@ -496,9 +496,9 @@ echo "$NEW_USER:raspberry" | chpasswd
 echo "$NEW_USER ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/010_pwn-nopasswd
 
 echo "  -> [Chroot] Installing custom plugins, faces and hardware config..."
-mkdir -p /home/$NEW_USER/custom_plugins /root/faces
+mkdir -p /home/$NEW_USER/custom_plugins /root/faces /home/$NEW_USER/sessions /home/$NEW_USER/backups
 cp /tmp/custom_plugins/*.py /home/$NEW_USER/custom_plugins/
-chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/custom_plugins
+chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/custom_plugins /home/$NEW_USER/sessions /home/$NEW_USER/backups
 cp /tmp/faces_hunt3r/*.png /root/faces/
 install -m 644 /tmp/rt2870.bin /usr/lib/firmware/rt2870.bin
 chmod 644 /root/faces/*.png
@@ -547,6 +547,41 @@ enabled = false
 
 [main.plugins.portrait-mode]
 enabled = false
+
+[main.plugins.webcfg]
+enabled = true
+
+[main.plugins.handshakes-dl]
+enabled = true
+
+[main.plugins.logtail]
+enabled = true
+max-lines = 4096
+
+[main.plugins.session-stats]
+enabled = true
+save_directory = "/home/pwn/sessions"
+
+[main.plugins.auto_backup]
+enabled = true
+backup_location = "/home/pwn/backups"
+interval_seconds = 3600
+max_backups_to_keep = 3
+files = [
+  "/etc/pwnagotchi/",
+  "/home/pwn/custom_plugins/",
+  "/home/pwn/handshakes/",
+  "/root/brain.nn",
+  "/root/brain.json",
+]
+exclude = [
+  "/etc/pwnagotchi/log/*",
+  "*.bak",
+  "*.tmp",
+]
+
+[main.plugins.aircrackonly]
+enabled = true
 
 [ui]
 fps = 0.25

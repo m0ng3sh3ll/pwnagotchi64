@@ -24,7 +24,7 @@ size = "10M"
 enabled = true
 repo = "m0ng3sh3ll/pwnagotchi64"
 interval = 1
-install = true
+install = false
 
 [main.plugins.grid]
 enabled = true
@@ -80,6 +80,38 @@ fields = "cpu,temp"
 enabled = true
 
 [main.plugins.webcfg]
+enabled = false
+
+[main.plugins.handshakes-dl]
+enabled = false
+
+[main.plugins.logtail]
+enabled = false
+max-lines = 4096
+
+[main.plugins.session-stats]
+enabled = false
+save_directory = "/home/pwn/sessions"
+
+[main.plugins.auto_backup]
+enabled = false
+backup_location = "/home/pwn/backups"
+interval_seconds = 3600
+max_backups_to_keep = 3
+files = [
+  "/etc/pwnagotchi/",
+  "/home/pwn/custom_plugins/",
+  "/home/pwn/handshakes/",
+  "/root/brain.nn",
+  "/root/brain.json",
+]
+exclude = [
+  "/etc/pwnagotchi/log/*",
+  "*.bak",
+  "*.tmp",
+]
+
+[main.plugins.aircrackonly]
 enabled = false
 
 [ai]

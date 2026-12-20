@@ -40,6 +40,12 @@ Waveshare 2.13 V3 e UPS Lite V1.2.
   `--%` e registra aviso, em vez de `0%` falso.
 - `builder/assets/firmware/rt2870.bin`: firmware Ralink RT28xx/RT5572 instalado
   em `/usr/lib/firmware/rt2870.bin` (adaptador `148f:5572`).
+- `builder/assets/custom_plugins/`: `handshakes-dl.py`, `logtail.py`,
+  `session-stats.py`, `auto_backup.py` (scheduler em `/home/pwn/backups`) e
+  `aircrackonly.py` (validacao segura com `hcxpcapngtool`). `webcfg` habilitado.
+- Bluetooth: sem plugin `bt-tether`; usa `bt-wizard` + NetworkManager
+  (`[main.plugins]` nao tem entrada de BT). `bluetooth.service` enabled,
+  `dtparam=krnbt=on`, hci0 ativo; parear com `sudo bt-wizard`.
 - `pwnagotchi/defaults.toml` e `builder/pwnagotchi.sh`: preset inicial
   - `main.name = "Hunt3rSh3ll"`, `main.lang = "pt-BR"`
   - `ui.display.type = "waveshare_3"`, `rotation = 180`
